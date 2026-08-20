@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+
+<title>SignalAI Stage 8</title>
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg:#050911;
+  --card:#0b131f;
+  --card2:#0e1825;
+  --border:#1d2b3d;
+  --text:#f5f7fb;
+  --muted:#7087a3;
+  --green:#00e5a0;
+  --red:#ff5268;
+  --yellow:#ffc857;
+  --blue:#4da3ff;
+}
+
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+
+.app {
+  width:100%;
+  max-width:760px;
+  margin:auto;
+  padding:15px 13px 60px;
+}
+
+.header {
+  height:55px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+}
+
+.logo {
+  font-size:27px;
+  font-weight:900;
+}
+
+.logo span {
+  color:var(--green);
+}
+
+.live {
+  color:var(--green);
+  font-size:12px;
+  font-weight:bold;
+}
+
+.live-dot {
+  display:inline-block;
+  width:8px;
+  height:8px;
+  background:var(--green);
+  border-radius:50%;
+  margin-right:5px;
+  box-shadow:0 0 12px var(--green);
+}
+
+.asset-row,
+.interval-row {
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+
+.asset-row {
+  margin-top:17px;
+}
+
+.interval-row {
+  margin-top:12px;
+}
+
+.asset-row::-webkit-scrollbar,
+.interval-row::-webkit-scrollbar {
+  display:none;
+}
+
+button {
+  font-family:inherit;
+}
+
+.asset-btn {
+  min-width:70px;
+  height:45px;
+  border-radius:13px;
+  border:1px solid var(--border);
+  background:#0b1420;
+  color:#8197b1;
+  font-weight:800;
+}
+
+.asset-btn.active {
+  background:var(--green);
+  color:#00140f;
+  border-color:var(--green);
+}
+
+.interval-btn {
+  min-width:58px;
+  height:38px;
+  border-radius:11px;
+  border:1px solid var(--border);
+  background:#0b1420;
+  color:#8197b1;
+}
+
+.interval-btn.active {
+  color:white;
+  border-color:var(--green);
+  background:#0d1d26;
+}
+
+.section {
+  margin-top:18px;
+}
+
+.title {
+  color:var(--muted);
+  font-size:11px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.7px;
+  margin-bottom:9px;
+}
+
+/* PRICE */
+
+.price-card,
+.card {
+  background:linear-gradient(
+    145deg,
+    #0e1825,
+    #08111c
+  );
+
+  border:1px solid var(--border);
+  border-radius:22px;
+}
+
+.price-card {
+  margin-top:17px;
+  padding:21px;
+}
+
+.asset-name {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.price {
+  margin-top:6px;
+  font-size:37px;
+  font-weight:900;
+}
+
+.updated {
+  color:#506984;
+  font-size:10px;
+  margin-top:6px;
+}
+
+/* MAIN SIGNAL */
+
+.signal-card {
+  padding:21px;
+}
+
+.signal-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.small-label {
+  color:var(--muted);
+  font-size:10px;
+  text-transform:uppercase;
+}
+
+.signal {
+  margin-top:7px;
+  font-size:43px;
+  font-weight:900;
+}
+
+.buy {
+  color:var(--green);
+}
+
+.sell {
+  color:var(--red);
+}
+
+.wait {
+  color:var(--yellow);
+}
+
+.confidence {
+  text-align:right;
+}
+
+.confidence-number {
+  font-size:27px;
+  font-weight:900;
+  margin-top:5px;
+}
+
+/* QUALITY */
+
+.quality-box {
+  margin-top:20px;
+  padding:15px;
+  border-radius:16px;
+  background:#09131e;
+  border:1px solid var(--border);
+}
+
+.quality-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.quality-name {
+  color:#9bb0c8;
+  font-size:12px;
+}
+
+.quality-score {
+  font-size:22px;
+  font-weight:900;
+}
+
+.progress {
+  height:7px;
+  margin-top:10px;
+  border-radius:10px;
+  background:#172435;
+  overflow:hidden;
+}
+
+.progress-bar {
+  height:100%;
+  width:0%;
+  background:var(--green);
+  transition:.3s;
+}
+
+/* GRID */
+
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-top:18px;
+}
+
+.metric {
+  min-height:70px;
+  padding:12px;
+  border-radius:14px;
+  background:#0a131f;
+  border:1px solid var(--border);
+}
+
+.metric-label {
+  color:var(--muted);
+  font-size:9px;
+  text-transform:uppercase;
+}
+
+.metric-value {
+  margin-top:7px;
+  font-size:15px;
+  font-weight:800;
+}
+
+/* MTF */
+
+.mtf-card {
+  padding:20px;
+}
+
+.mtf-main {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.bias {
+  font-size:26px;
+  font-weight:900;
+  margin-top:5px;
+}
+
+.bullish {
+  color:var(--green);
+}
+
+.bearish {
+  color:var(--red);
+}
+
+.neutral {
+  color:var(--yellow);
+}
+
+.agreement {
+  text-align:right;
+}
+
+.agreement strong {
+  display:block;
+  font-size:26px;
+}
+
+.tf-grid {
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:6px;
+  margin-top:18px;
+}
+
+.tf {
+  padding:11px 5px;
+  text-align:center;
+  background:#09131f;
+  border:1px solid var(--border);
+  border-radius:12px;
+}
+
+.tf-name {
+  color:var(--muted);
+  font-size:9px;
+}
+
+.tf-signal {
+  margin-top:6px;
+  font-size:11px;
+  font-weight:900;
+}
+
+/* WARNING */
+
+.warning {
+  margin-top:12px;
+  padding:13px;
+  border-radius:13px;
+  border:1px solid #4a3b19;
+  background:#171306;
+  color:var(--yellow);
+  font-size:12px;
+  line-height:1.5;
+}
+
+.warning.good {
+  border-color:#164e40;
+  background:#071914;
+  color:var(--green);
+}
+
+/* REASONS */
+
+.reason {
+  margin-top:8px;
+  padding:12px;
+  border-radius:12px;
+  background:#0a131f;
+  border:1px solid var(--border);
+  color:#a4b5c9;
+  font-size:12px;
+}
+
+.reason::before {
+  content:"✓";
+  color:var(--green);
+  margin-right:7px;
+  font-weight:bold;
+}
+
+/* CHART */
+
+.chart-card {
+  padding:9px;
+}
+
+.chart {
+  height:300px;
+}
+
+canvas {
+  width:100%;
+  height:100%;
+  display:block;
+}
+
+/* BUTTON */
+
+.refresh {
+  width:100%;
+  height:47px;
+  margin-top:18px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:#0d1825;
+  color:white;
+  font-weight:800;
+}
+
+.status {
+  text-align:center;
+  color:#526b86;
+  font-size:10px;
+  margin-top:12px;
+}
+
+.status.error {
+  color:var(--red);
+}
+
+@media(max-width:500px) {
+
+  .tf-grid {
+    grid-template-columns:repeat(5,1fr);
+  }
+
+  .tf {
+    padding:9px 2px;
+  }
+
+  .tf-signal {
+    font-size:9px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+
+  <div class="header">
+
+    <div class="logo">
+      Signal<span>AI</span>
+    </div>
+
+    <div class="live">
+      <span class="live-dot"></span>
+      <span id="liveText">LIVE</span>
+    </div>
+
+  </div>
+
+
+  <!-- ASSETS -->
+
+  <div class="asset-row">
+
+    <button class="asset-btn active"
+            data-symbol="BTC/USDT">
+      BTC
+    </button>
+
+    <button class="asset-btn"
+            data-symbol="ETH/USDT">
+      ETH
+    </button>
+
+    <button class="asset-btn"
+            data-symbol="SOL/USDT">
+      SOL
+    </button>
+
+    <button class="asset-btn"
+            data-symbol="GOLD">
+      GOLD
+    </button>
+
+  </div>
+
+
+  <!-- TIMEFRAMES -->
+
+  <div class="interval-row">
+
+    <button class="interval-btn"
+            data-interval="5m">
+      5m
+    </button>
+
+    <button class="interval-btn active"
+            data-interval="15m">
+      15m
+    </button>
+
+    <button class="interval-btn"
+            data-interval="1h">
+      1H
+    </button>
+
+    <button class="interval-btn"
+            data-interval="4h">
+      4H
+    </button>
+
+    <button class="interval-btn"
+            data-interval="1d">
+      1D
+    </button>
+
+  </div>
+
+
+  <!-- PRICE -->
+
+  <div class="price-card">
+
+    <div class="asset-name"
+         id="assetName">
+      BTC/USDT
+    </div>
+
+    <div class="price"
+         id="price">
+      --
+    </div>
+
+    <div class="updated"
+         id="updated">
+      Loading...
+    </div>
+
+  </div>
+
+
+  <!-- SIGNAL -->
+
+  <div class="section">
+
+    <div class="title">
+      Signal Decision
+    </div>
+
+    <div class="card signal-card">
+
+      <div class="signal-top">
+
+        <div>
+
+          <div class="small-label">
+            AI SIGNAL
+          </div>
+
+          <div class="signal wait"
+               id="signal">
+            WAIT
+          </div>
+
+        </div>
+
+        <div class="confidence">
+
+          <div class="small-label">
+            CONFIDENCE
+          </div>
+
+          <div class="confidence-number"
+               id="confidence">
+            --%
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- QUALITY -->
+
+      <div class="quality-box">
+
+        <div class="quality-row">
+
+          <div class="quality-name">
+            TRADE QUALITY
+          </div>
+
+          <div class="quality-score"
+               id="qualityScore">
+            --
+          </div>
+
+        </div>
+
+        <div class="progress">
+
+          <div class="progress-bar"
+               id="qualityBar">
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- TRADE PLAN -->
+
+      <div class="grid">
+
+        <div class="metric">
+          <div class="metric-label">
+            Entry
+          </div>
+          <div class="metric-value"
+               id="entry">
+            --
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">
+            Stop
+          </div>
+          <div class="metric-value"
+               id="stop">
+            --
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">
+            Target 1
+          </div>
+          <div class="metric-value"
+               id="tp1">
+            --
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">
+            Target 2
+          </div>
+          <div class="metric-value"
+               id="tp2">
+            --
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">
+            Risk / Reward
+          </div>
+          <div class="metric-value"
+               id="rr">
+            --
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">
+            Trend
+          </div>
+          <div class="metric-value"
+               id="trend">
+            --
+          </div>
+        </div>
+
+      </div>
+
+
+      <div class="warning"
+           id="tradeWarning"
+           style="display:none">
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- MTF -->
+
+  <div class="section">
+
+    <div class="title">
+      Multi-Timeframe Agreement
+    </div>
+
+    <div class="card mtf-card">
+
+      <div class="mtf-main">
+
+        <div>
+
+          <div class="small-label">
+            MARKET BIAS
+          </div>
+
+          <div class="bias neutral"
+               id="bias">
+            NEUTRAL
+          </div>
+
+        </div>
+
+        <div class="agreement">
+
+          <div class="small-label">
+            AGREEMENT
+          </div>
+
+          <strong id="agreement">
+            0/5
+          </strong>
+
+        </div>
+
+      </div>
+
+
+      <div class="tf-grid">
+
+        <div class="tf">
+          <div class="tf-name">5M</div>
+          <div class="tf-signal"
+               id="tf5m">
+            --
+          </div>
+        </div>
+
+        <div class="tf">
+          <div class="tf-name">15M</div>
+          <div class="tf-signal"
+               id="tf15m">
+            --
+          </div>
+        </div>
+
+        <div class="tf">
+          <div class="tf-name">1H</div>
+          <div class="tf-signal"
+               id="tf1h">
+            --
+          </div>
+        </div>
+
+        <div class="tf">
+          <div class="tf-name">4H</div>
+          <div class="tf-signal"
+               id="tf4h">
+            --
+          </div>
+        </div>
+
+        <div class="tf">
+          <div class="tf-name">1D</div>
+          <div class="tf-signal"
+               id="tf1d">
+            --
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- INDICATORS -->
+
+  <div class="section">
+
+    <div class="title">
+      Indicators
+    </div>
+
+    <div class="card signal-card">
+
+      <div class="grid">
+
+        <div class="metric">
+          <div class="metric-label">
+            EMA 20
+          </div>
+          <div class="metric-value"
+               id="ema20">
+            --
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">
+            EMA 50
+          </div>
+          <div class="metric-value"
+               id="ema50">
+            --
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">
+            EMA 200
+          </div>
+          <div class="metric-value"
+               id="ema200">
+            --
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">
+            RSI
+          </div>
+          <div class="metric-value"
+               id="rsi">
+            --
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">
+            ATR
+          </div>
+          <div class="metric-value"
+               id="atr">
+            --
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">
+            Support
+          </div>
+          <div class="metric-value"
+               id="support">
+            --
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">
+            Resistance
+          </div>
+          <div class="metric-value"
+               id="resistance">
+            --
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">
+            Buy Score
+          </div>
+          <div class="metric-value"
+               id="buyScore">
+            --
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">
+            Sell Score
+          </div>
+          <div class="metric-value"
+               id="sellScore">
+            --
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- CHART -->
+
+  <div class="section">
+
+    <div class="title">
+      Price Chart
+    </div>
+
+    <div class="card chart-card">
+
+      <div class="chart">
+
+        <canvas id="chart"></canvas>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- REASONS -->
+
+  <div class="section">
+
+    <div class="title">
+      Why This Signal?
+    </div>
+
+    <div id="reasons"></div>
+
+  </div>
+
+
+  <!-- REFRESH -->
+
+  <button class="refresh"
+          id="refresh">
+    Refresh Analysis
+  </button>
+
+
+  <div class="status"
+       id="status">
+    Connecting...
+  </div>
+
+</div>
+
+
+<script>
+
+/* ==========================================
+   CONFIG
+========================================== */
+
+const API_URL =
+  "http://localhost:3000";
+
+
+/* ==========================================
+   STATE
+========================================== */
+
+let selected =
+  "BTC/USDT";
+
+let interval =
+  "15m";
+
+let candles = [];
+
+let result = null;
+
+let mtfResult = null;
+
+
+/* ==========================================
+   HELPERS
+========================================== */
+
+function symbolCode() {
+
+  if (selected === "BTC/USDT")
+    return "BTCUSDT";
+
+  if (selected === "ETH/USDT")
+    return "ETHUSDT";
+
+  if (selected === "SOL/USDT")
+    return "SOLUSDT";
+
+  return "GOLD";
+}
+
+
+function formatPrice(value) {
+
+  if (
+    value === undefined ||
+    value === null ||
+    isNaN(value)
+  ) {
+    return "--";
+  }
+
+  return Number(value)
+    .toLocaleString(
+      "en-US",
+      {
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+      }
+    );
+}
+
+
+/* ==========================================
+   MARKET DATA
+========================================== */
+
+async function refreshMarket() {
+
+  const symbol =
+    symbolCode();
+
+  const response =
+    await fetch(
+      `${API_URL}/api/market/${symbol}?interval=${interval}`
+    );
+
+  if (!response.ok) {
+    throw new Error(
+      "Market API error"
+    );
+  }
+
+  const data =
+    await response.json();
+
+  candles =
+    data.candles || [];
+
+  result =
+    data.analysis || null;
+
+  updateMain();
+
+  drawChart();
+}
+
+
+/* ==========================================
+   MTF
+========================================== */
+
+async function refreshMTF() {
+
+  const symbol =
+    symbolCode();
+
+  const response =
+    await fetch(
+      `${API_URL}/api/mtf/${symbol}`
+    );
+
+  if (!response.ok) {
+    throw new Error(
+      "MTF API error"
+    );
+  }
+
+  mtfResult =
+    await response.json();
+
+  updateMTF();
+
+}
+
+
+/* ==========================================
+   REFRESH EVERYTHING
+========================================== */
+
+async function refresh() {
+
+  const status =
+    document.getElementById(
+      "status"
+    );
+
+  try {
+
+    status.classList.remove(
+      "error"
+    );
+
+    status.textContent =
+      "Analyzing market...";
+
+    await refreshMarket();
+
+    await refreshMTF();
+
+    status.textContent =
+      "● Live · " +
+      new Date()
+        .toLocaleTimeString();
+
+    document.getElementById(
+      "liveText"
+    ).textContent =
+      "LIVE";
+
+  }
+
+  catch(error) {
+
+    console.error(error);
+
+    status.textContent =
+      "● Backend unavailable";
+
+    status.classList.add(
+      "error"
+    );
+
+    document.getElementById(
+      "liveText"
+    ).textContent =
+      "OFFLINE";
+  }
+}
+
+
+/* ==========================================
+   MAIN UI
+========================================== */
+
+function updateMain() {
+
+  if (!result)
+    return;
+
+
+  document.getElementById(
+    "assetName"
+  ).textContent =
+    selected;
+
+
+  document.getElementById(
+    "price"
+  ).textContent =
+    formatPrice(
+      result.price
+    );
+
+
+  document.getElementById(
+    "updated"
+  ).textContent =
+    "Updated " +
+    new Date()
+      .toLocaleTimeString();
+
+
+  const signal =
+    result.signal || "WAIT";
+
+
+  const signalElement =
+    document.getElementById(
+      "signal"
+    );
+
+  signalElement.textContent =
+    signal;
+
+
+  signalElement.className =
+    "signal " +
+    (
+      signal === "BUY"
+        ? "buy"
+        : signal === "SELL"
+          ? "sell"
+          : "wait"
+    );
+
+
+  document.getElementById(
+    "confidence"
+  ).textContent =
+    (
+      result.confidence || 0
+    ) + "%";
+
+
+  const plan =
+    result.tradePlan || {};
+
+
+  document.getElementById(
+    "entry"
+  ).textContent =
+    formatPrice(plan.entry);
+
+
+  document.getElementById(
+    "stop"
+  ).textContent =
+    formatPrice(plan.stopLoss);
+
+
+  document.getElementById(
+    "tp1"
+  ).textContent =
+    formatPrice(plan.target1);
+
+
+  document.getElementById(
+    "tp2"
+  ).textContent =
+    formatPrice(plan.target2);
+
+
+  const rr =
+    Number(
+      plan.riskReward
+    );
+
+
+  document.getElementById(
+    "rr"
+  ).textContent =
+    isFinite(rr)
+      ? "1 : " + rr.toFixed(2)
+      : "--";
+
+
+  document.getElementById(
+    "trend"
+  ).textContent =
+    result.trend ||
+    "NEUTRAL";
+
+
+  const indicators =
+    result.indicators || {};
+
+
+  document.getElementById(
+    "ema20"
+  ).textContent =
+    formatPrice(
+      indicators.ema20
+    );
+
+
+  document.getElementById(
+    "ema50"
+  ).textContent =
+    formatPrice(
+      indicators.ema50
+    );
+
+
+  document.getElementById(
+    "ema200"
+  ).textContent =
+    formatPrice(
+      indicators.ema200
+    );
+
+
+  document.getElementById(
+    "rsi"
+  ).textContent =
+    indicators.rsi !== undefined
+      ? Number(
+          indicators.rsi
+        ).toFixed(1)
+      : "--";
+
+
+  document.getElementById(
+    "atr"
+  ).textContent =
+    formatPrice(
+      indicators.atr
+    );
+
+
+  const levels =
+    result.levels || {};
+
+
+  document.getElementById(
+    "support"
+  ).textContent =
+    formatPrice(
+      levels.support
+    );
+
+
+  document.getElementById(
+    "resistance"
+  ).textContent =
+    formatPrice(
+      levels.resistance
+    );
+
+
+  const scores =
+    result.scores || {};
+
+
+  document.getElementById(
+    "buyScore"
+  ).textContent =
+    scores.buy ?? "--";
+
+
+  document.getElementById(
+    "sellScore"
+  ).textContent =
+    scores.sell ?? "--";
+
+
+  updateTradeQuality();
+
+  updateReasons();
+}
+
+
+/* ==========================================
+   TRADE QUALITY
+========================================== */
+
+function updateTradeQuality() {
+
+  const confidence =
+    Number(
+      result?.confidence || 0
+    );
+
+
+  const rr =
+    Number(
+      result?.tradePlan?.riskReward || 0
+    );
+
+
+  let quality =
+    confidence;
+
+
+  /*
+    Penalize poor R:R.
+  */
+
+  if (rr < 1) {
+
+    quality -= 30;
+
+  }
+
+  else if (rr < 1.5) {
+
+    quality -= 15;
+
+  }
+
+  else if (rr >= 2) {
+
+    quality += 5;
+
+  }
+
+
+  /*
+    MTF agreement bonus.
+  */
+
+  if (mtfResult) {
+
+    const agreement =
+      calculateAgreement();
+
+    if (agreement >= 4) {
+
+      quality += 8;
+
+    }
+
+    else if (agreement <= 2) {
+
+      quality -= 12;
+
+    }
+  }
+
+
+  quality =
+    Math.max(
+      0,
+      Math.min(
+        100,
+        Math.round(
+          quality
+        )
+      )
+    );
+
+
+  document.getElementById(
+    "qualityScore"
+  ).textContent =
+    quality + "/100";
+
+
+  document.getElementById(
+    "qualityBar"
+  ).style.width =
+    quality + "%";
+
+
+  const warning =
+    document.getElementById(
+      "tradeWarning"
+    );
+
+
+  if (rr < 1) {
+
+    warning.style.display =
+      "block";
+
+    warning.className =
+      "warning";
+
+    warning.textContent =
+      "⚠ Poor risk/reward. " +
+      "This setup has less potential reward " +
+      "than risk.";
+
+  }
+
+  else if (rr < 1.5) {
+
+    warning.style.display =
+      "block";
+
+    warning.className =
+      "warning";
+
+    warning.textContent =
+      "⚠ Moderate risk/reward. " +
+      "Consider waiting for a better entry.";
+
+  }
+
+  else {
+
+    warning.style.display =
+      "block";
+
+    warning.className =
+      "warning good";
+
+    warning.textContent =
+      "✓ Risk/reward is acceptable " +
+      "based on the current analysis.";
+  }
+}
+
+
+/* ==========================================
+   MTF AGREEMENT
+========================================== */
+
+function calculateAgreement() {
+
+  if (!mtfResult)
+    return 0;
+
+
+  const tf =
+    mtfResult.timeframes ||
+    {};
+
+
+  const values = [
+    tf["5m"],
+    tf["15m"],
+    tf["1h"],
+    tf["4h"],
+    tf["1d"]
+  ];
+
+
+  const overallSignal =
+    mtfResult.overall?.signal;
+
+
+  if (!overallSignal)
+    return 0;
+
+
+  let count = 0;
+
+
+  values.forEach(
+    item => {
+
+      if (!item)
+        return;
+
+
+      /*
+        BUY agrees with BUY.
+
+        WAIT with bullish trend
+        still gives partial confirmation.
+      */
+
+      if (
+        item.signal ===
+        overallSignal
+      ) {
+
+        count++;
+
+      }
+
+      else if (
+        item.signal === "WAIT" &&
+        (
+          (
+            overallSignal === "BUY" &&
+            item.trend === "BULLISH"
+          )
+          ||
+          (
+            overallSignal === "SELL" &&
+            item.trend === "BEARISH"
+          )
+        )
+      ) {
+
+        count++;
+      }
+
+    }
+  );
+
+
+  return count;
+}
+
+
+/* ==========================================
+   MTF UI
+========================================== */
+
+function updateMTF() {
+
+  if (!mtfResult)
+    return;
+
+
+  const overall =
+    mtfResult.overall ||
+    {};
+
+
+  const bias =
+    overall.bias ||
+    "NEUTRAL";
+
+
+  const biasElement =
+    document.getElementById(
+      "bias"
+    );
+
+
+  biasElement.textContent =
+    bias;
+
+
+  biasElement.className =
+    "bias " +
+    (
+      bias === "BULLISH"
+        ? "bullish"
+        : bias === "BEARISH"
+          ? "bearish"
+          : "neutral"
+    );
+
+
+  const agreement =
+    calculateAgreement();
+
+
+  document.getElementById(
+    "agreement"
+  ).textContent =
+    agreement + "/5";
+
+
+  const tf =
+    mtfResult.timeframes ||
+    {};
+
+
+  updateTF(
+    "tf5m",
+    tf["5m"]
+  );
+
+  updateTF(
+    "tf15m",
+    tf["15m"]
+  );
+
+  updateTF(
+    "tf1h",
+    tf["1h"]
+  );
+
+  updateTF(
+    "tf4h",
+    tf["4h"]
+  );
+
+  updateTF(
+    "tf1d",
+    tf["1d"]
+  );
+
+
+  /*
+    Update quality after MTF.
+  */
+
+  updateTradeQuality();
+}
+
+
+/* ==========================================
+   TF UI
+========================================== */
+
+function updateTF(
+  id,
+  data
+) {
+
+  const element =
+    document.getElementById(
+      id
+    );
+
+
+  if (!data) {
+
+    element.textContent =
+      "--";
+
+    return;
+  }
+
+
+  const signal =
+    data.signal ||
+    "WAIT";
+
+
+  const trend =
+    data.trend ||
+    "NEUTRAL";
+
+
+  element.textContent =
+    signal;
+
+
+  if (
+    signal === "BUY"
+  ) {
+
+    element.style.color =
+      "var(--green)";
+
+  }
+
+  else if (
+    signal === "SELL"
+  ) {
+
+    element.style.color =
+      "var(--red)";
+
+  }
+
+  else if (
+    trend === "BULLISH"
+  ) {
+
+    element.style.color =
+      "var(--green)";
+
+  }
+
+  else if (
+    trend === "BEARISH"
+  ) {
+
+    element.style.color =
+      "var(--red)";
+
+  }
+
+  else {
+
+    element.style.color =
+      "var(--yellow)";
+  }
+}
+
+
+/* ==========================================
+   REASONS
+========================================== */
+
+function updateReasons() {
+
+  const container =
+    document.getElementById(
+      "reasons"
+    );
+
+
+  container.innerHTML = "";
+
+
+  const reasons =
+    result?.reasons ||
+    [];
+
+
+  if (!reasons.length) {
+
+    container.innerHTML =
+      `<div class="reason">
+        No strong confirmation yet.
+      </div>`;
+
+    return;
+  }
+
+
+  reasons.forEach(
+    reason => {
+
+      const div =
+        document.createElement(
+          "div"
+        );
+
+      div.className =
+        "reason";
+
+      div.textContent =
+        reason;
+
+      container.appendChild(
+        div
+      );
+    }
+  );
+}
+
+
+/* ==========================================
+   CHART
+========================================== */
+
+function drawChart() {
+
+  const canvas =
+    document.getElementById(
+      "chart"
+    );
+
+
+  const box =
+    canvas.parentElement;
+
+  const width =
+    box.clientWidth;
+
+  const height =
+    box.clientHeight;
+
+
+  const dpr =
+    window.devicePixelRatio ||
+    1;
+
+
+  canvas.width =
+    width * dpr;
+
+  canvas.height =
+    height * dpr;
+
+
+  const ctx =
+    canvas.getContext(
+      "2d"
+    );
+
+
+  ctx.setTransform(
+    dpr,
+    0,
+    0,
+    dpr,
+    0,
+    0
+  );
+
+
+  ctx.clearRect(
+    0,
+    0,
+    width,
+    height
+  );
+
+
+  if (!candles.length)
+    return;
+
+
+  const data =
+    candles.slice(-70);
+
+
+  let min =
+    Math.min(
+      ...data.map(
+        x => x.low
+      )
+    );
+
+
+  let max =
+    Math.max(
+      ...data.map(
+        x => x.high
+      )
+    );
+
+
+  const padding =
+    (max - min) *
+    .08;
+
+
+  min -= padding;
+  max += padding;
+
+
+  const y =
+    value =>
+      height -
+      (
+        (value - min) /
+        (max - min)
+      ) *
+      height;
+
+
+  /*
+    GRID
+  */
+
+  ctx.strokeStyle =
+    "#142233";
+
+  ctx.lineWidth =
+    1;
+
+
+  for (
+    let i = 1;
+    i < 5;
+    i++
+  ) {
+
+    const gy =
+      height * i / 5;
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      0,
+      gy
+    );
+
+    ctx.lineTo(
+      width,
+      gy
+    );
+
+    ctx.stroke();
+  }
+
+
+  /*
+    CANDLES
+  */
+
+  const step =
+    width /
+    data.length;
+
+
+  const candleWidth =
+    Math.max(
+      3,
+      step * .55
+    );
+
+
+  data.forEach(
+    (c, i) => {
+
+      const x =
+        i * step +
+        step / 2;
+
+
+      const open =
+        y(c.open);
+
+      const close =
+        y(c.close);
+
+      const high =
+        y(c.high);
+
+      const low =
+        y(c.low);
+
+
+      const bullish =
+        c.close >=
+        c.open;
+
+
+      const color =
+        bullish
+          ? "#00e5a0"
+          : "#ff5268";
+
+
+      /*
+        Wick
+      */
+
+      ctx.strokeStyle =
+        color;
+
+      ctx.beginPath();
+
+      ctx.moveTo(
+        x,
+        high
+      );
+
+      ctx.lineTo(
+        x,
+        low
+      );
+
+      ctx.stroke();
+
+
+      /*
+        Body
+      */
+
+      ctx.fillStyle =
+        color;
+
+
+      ctx.fillRect(
+        x -
+          candleWidth / 2,
+        Math.min(
+          open,
+          close
+        ),
+        candleWidth,
+        Math.max(
+          1,
+          Math.abs(
+            close -
+            open
+          )
+        )
+      );
+
+    }
+  );
+
+
+  /*
+    CURRENT PRICE
+  */
+
+  if (result?.price) {
+
+    const py =
+      y(result.price);
+
+
+    ctx.strokeStyle =
+      "#4da3ff";
+
+    ctx.setLineDash([
+      4,
+      4
+    ]);
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      0,
+      py
+    );
+
+    ctx.lineTo(
+      width,
+      py
+    );
+
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+  }
+
+}
+
+
+/* ==========================================
+   BUTTON EVENTS
+========================================== */
+
+document
+  .querySelectorAll(
+    ".asset-btn"
+  )
+  .forEach(
+    button => {
+
+      button.addEventListener(
+        "click",
+        () => {
+
+          document
+            .querySelectorAll(
+              ".asset-btn"
+            )
+            .forEach(
+              b =>
+                b.classList
+                 .remove(
+                   "active"
+                 )
+            );
+
+
+          button.classList
+            .add("active");
+
+
+          selected =
+            button.dataset.symbol;
+
+
+          refresh();
+
+        }
+      );
+
+    }
+  );
+
+
+document
+  .querySelectorAll(
+    ".interval-btn"
+  )
+  .forEach(
+    button => {
+
+      button.addEventListener(
+        "click",
+        () => {
+
+          document
+            .querySelectorAll(
+              ".interval-btn"
+            )
+            .forEach(
+              b =>
+                b.classList
+                 .remove(
+                   "active"
+                 )
+            );
+
+
+          button.classList
+            .add("active");
+
+
+          interval =
+            button.dataset.interval;
+
+
+          refresh();
+
+        }
+      );
+
+    }
+  );
+
+
+document
+  .getElementById(
+    "refresh"
+  )
+  .addEventListener(
+    "click",
+    refresh
+  );
+
+
+/* ==========================================
+   AUTO REFRESH
+========================================== */
+
+setInterval(
+  refresh,
+  30000
+);
+
+
+/* ==========================================
+   RESIZE
+========================================== */
+
+window.addEventListener(
+  "resize",
+  drawChart
+);
+
+
+/* ==========================================
+   START
+========================================== */
+
+refresh();
+
+</script>
+
+</body>
+</html>
